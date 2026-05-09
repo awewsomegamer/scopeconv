@@ -26,12 +26,12 @@ class Optioninator():
                 for i in range(len(argv)):
                         option = argv[i]
                         value = ""
-                        
+
                         if "=" in option:
                                 option = option.split('=')
                                 value = option[1]
                                 option = option[0]
-                        else:
+                        elif "-" in option:
                                 value = argv[i + 1]
                                 
                         if option in values:
@@ -40,7 +40,6 @@ class Optioninator():
                         if option in keys:
                                 self.option_values[option] = value
                                 
-        
         def get_option(self, option):
                 try:
                         return self.option_values[option]
@@ -59,12 +58,17 @@ if __name__ == "__main__":
         options.register_option("--input", "-i")
         options.register_option("--output", "-o")
         options.register_option("--out-type", "")
+        options.register_option("--channels", "-c")
 
         options.parse_options(sys.argv)
         
         filin = options.get_option("--input")
         filout = options.get_option("--output")
         otype = options.get_option("--out-type")
+        channels = options.get_option("--channels")
+
+        if channels != None:
+                channels = channels.split(",")
 
         if otype == None:
                 otype = filout.split('.')[-1]
@@ -86,7 +90,7 @@ if __name__ == "__main__":
         
         match otype.lower():
                 case "pwl":
-                        scope.cv2pwl()
+                        scope.cv2pwl(channels)
                 case _:
                         print(f"Unrecognized output file type ({otype})")
                         sys.exit(1)
